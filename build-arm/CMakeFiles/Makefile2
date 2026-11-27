@@ -74,12 +74,12 @@ clean: CMakeFiles/lljs_ctrl.dir/clean
 CMakeFiles/lljs_ctrl.dir/all:
 	$(MAKE) -f CMakeFiles/lljs_ctrl.dir/build.make CMakeFiles/lljs_ctrl.dir/depend
 	$(MAKE) -f CMakeFiles/lljs_ctrl.dir/build.make CMakeFiles/lljs_ctrl.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --progress-dir=/workspace/ljjs_robot_control/build-arm/CMakeFiles --progress-num=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22 "Built target lljs_ctrl"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --progress-dir=/workspace/ljjs_robot_control/build-arm/CMakeFiles --progress-num=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23 "Built target lljs_ctrl"
 .PHONY : CMakeFiles/lljs_ctrl.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/lljs_ctrl.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /workspace/ljjs_robot_control/build-arm/CMakeFiles 22
+	$(CMAKE_COMMAND) -E cmake_progress_start /workspace/ljjs_robot_control/build-arm/CMakeFiles 23
 	$(MAKE) -f CMakeFiles/Makefile2 CMakeFiles/lljs_ctrl.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /workspace/ljjs_robot_control/build-arm/CMakeFiles 0
 .PHONY : CMakeFiles/lljs_ctrl.dir/rule

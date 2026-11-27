@@ -1,5 +1,23 @@
 #!/usr/bin/env python3
-"""Minimal MQTT 3.1.1 QoS0 publisher for lljs_ctrl testing; stdlib only."""
+"""Minimal MQTT 3.1.1 QoS0 publisher for lljs_ctrl testing; stdlib only.
+
+向 lljs_ctrl 的 MQTT 指令入口发布一条控制消息 (payload 为 JSON,
+格式与 RTM/TCP 完全相同)。仅依赖 Python 标准库, 无需 paho-mqtt。
+
+用法:
+  # 配合 config.yaml: network.mqtt_enabled=true, broker(host/port) 指向的 Broker
+  python3 test_mqtt_publish.py <host> <port> device/command '{"cmd":"status"}'
+
+  # 音视频指令 (同样会进入统一指令链, av_* 由 AgoraBridge 拦截)
+  python3 test_mqtt_publish.py 127.0.0.1 1883 device/command '{"cmd":"av_status"}'
+  python3 test_mqtt_publish.py 127.0.0.1 1883 device/command '{"cmd":"av_video","enabled":true}'
+
+  # 扩展层级 topic 亦可 (订阅过滤器为 device/command/#)
+  python3 test_mqtt_publish.py 127.0.0.1 1883 device/command/lite3 '{"cmd":"status"}'
+
+验证: 板端日志应出现 "MQTT RX topic=... payload=..." (main.cpp)。
+注: QoS0 无重发, 发送后即断开; lljs_ctrl 需已连接同一 Broker。
+"""
 import argparse
 import socket
 import struct

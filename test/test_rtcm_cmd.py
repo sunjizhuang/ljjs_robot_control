@@ -9,10 +9,10 @@ RTCM 路径特点: 与音视频同一 RTC 通道、延迟极低、单条 ≤1024
 
 用法:
   # 发送模式: 加入机器人所在频道, 每 1s 向全频道广播一条指令 (Ctrl-C 停止)
-  python3 test_rtcm_cmd.py -i <APP_ID> -c robot-av -u 2001 -p 1001 --cmd '{"cmd":"av_status"}'
+  python3 test_rtcm_cmd.py -i <APP_ID> -c testChannel -u 2001 -p 1001 --cmd '{"cmd":"av_status"}'
 
   # 接收模式: 监听频道内 RTCM 消息 (观察机器人遥测/回执)
-  python3 test_rtcm_cmd.py -i <APP_ID> -c robot-av -u 2001 --recv
+  python3 test_rtcm_cmd.py -i <APP_ID> -c testChannel -u 2001 --recv
 
 uid 约定: 机器人=1001 (rtsa.uid), 操作员=2001 (任意, 不冲突即可)
 """
@@ -42,7 +42,7 @@ def find_hello_rtcm():
 def main():
     ap = argparse.ArgumentParser(description="RTCM 信令联调 (封装 hello_rtcm)")
     ap.add_argument("-i", "--app-id", required=True, help="声网 App ID")
-    ap.add_argument("-c", "--channel", default="robot-av", help="机器人音视频频道 (rtsa.channel)")
+    ap.add_argument("-c", "--channel", default="testChannel", help="机器人音视频频道 (rtsa.channel, 默认与 config.yaml 一致)")
     ap.add_argument("-u", "--uid", type=int, required=True, help="本端数字 uid")
     ap.add_argument("-p", "--peer", type=int, default=1001, help="机器人 uid (单播目标; 0=仅广播)")
     ap.add_argument("-t", "--token", default="", help="RTSA Token (Token 鉴权时必填)")

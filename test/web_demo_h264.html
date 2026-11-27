@@ -18,14 +18,14 @@
 <body>
 <h3>lljs_ctrl 视频接收测试 — <span class="tip">codec: h264</span></h3>
 <div class="bar">
-  AppID: <input id="appid" value="d00d8d658beb41178dca0431b6df038e">
+  AppID: <input id="appid" value="02aca9d8c0474fc084d5b58f4e580e35">
   频道: <input id="channel" value="testChannel" style="width:140px">
   Token: <input id="token" placeholder="Certificate 开启时必填" style="width:200px">
   UID: <input id="uid" placeholder="可空" style="width:80px">
   <button id="join">加入</button>
   <button id="leave" disabled>退出</button>
   <button id="check">检查远端用户</button>
-  <button id="meter">监测音频电平</button>
+  <button id="meter">监测音视频统计</button>
   <label style="margin-right:8px"><input type="checkbox" id="pubmic" checked> 发布我的麦克风（双向对讲）</label>
   <button id="mute" disabled>麦克风: 开</button>
   <label style="margin-left:8px">远端音量 <input type="range" id="vol" min="0" max="300" value="200"
@@ -119,11 +119,11 @@ document.getElementById('check').onclick = () => {
   us.forEach(u => log(`remoteUser uid=${u.uid} hasVideo=${u.hasVideo} videoTrack=${u.videoTrack ? '有' : '无'} hasAudio=${u.hasAudio} audioTrack=${u.audioTrack ? '有' : '无'}`));
 };
 
-/* ── 音频电平/码率监测 ──
- * 用途: 隔离"板端上行没声音"还是"浏览器收到了但听不到"。
- *   有电平、有码率 → 数据到了浏览器, 问题在播放侧 (音量/输出设备/静音键)
- *   电平恒 0 且有码率 → 数据到了但内容静音, 问题在板端采集/增益
- *   无码率、无轨道  → 根本没收到上行音频 */
+/* ── 音频电平/码率 + 视频统计监测 ──
+ * 用途: 隔离"板端上行没声音/画面卡"还是"浏览器收到了但播放异常"。
+ *   音频有电平、有码率 → 数据到了浏览器, 问题在播放侧 (音量/输出设备/静音键)
+ *   音频电平恒 0 且有码率 → 数据到了但内容静音, 问题在板端采集/增益
+ *   视频收码率低/分辨率低于配置 → 检查板端 [v4l2] 协商日志与 MPP 编码配置 */
 function meterTick() {
   if (!client) return;
   const tracks = audioTracks.length ? audioTracks
@@ -149,6 +149,18 @@ function meterTick() {
       ).join(' ');
     }
   } catch (e) {}
+  /* 视频统计: 接收码率/帧率/丢包/实际分辨率 (验证板端 720p MJPEG 推流效果) */
+  try {
+    const vs = client.getRemoteVideoStats ? client.getRemoteVideoStats() : null;
+    if (vs && Object.keys(vs).length) {
+      line += '\n[视频] ' + Object.entries(vs).map(([uid, s]) =>
+        `uid=${uid} 收=${Math.round(s.receiveBitrate || 0)}kbps ${s.receiveFrameRate || '?'}fps ` +
+        `解码=${s.decodeFrameRate || '?'}fps 丢帧=${s.frameLossRate != null ? s.frameLossRate + '%' : '?'} ` +
+        `${s.receiveResolutionWidth || '?'}x${s.receiveResolutionHeight || '?'} ` +
+        `卡顿=${s.frozenRate != null ? Math.round((s.frozenRate || 0) * 100) + '%' : '?'}`
+      ).join(' | ');
+    }
+  } catch (e) {}
   log(line + ` | 本地音量=${document.getElementById('vol').value}`);
 }
 
@@ -161,7 +173,7 @@ function startMeter() {
 function stopMeter() {
   if (!meterTimer) return;
   clearInterval(meterTimer); meterTimer = null;
-  document.getElementById('meter').textContent = '监测音频电平';
+  document.getElementById('meter').textContent = '监测音视频统计';
 }
 
 document.getElementById('meter').onclick = () => {

@@ -32,6 +32,7 @@ AGORA_LIBS =
 ifeq ($(AGORA),1)
 AGORA_SRCS = src/agora/agora_service.cpp src/agora/agora_bridge.cpp \
              src/agora/v4l2_capture.cpp src/agora/mpp_encoder.cpp \
+             src/agora/mpp_mjpeg_decoder.cpp \
              src/agora/alsa_capture.cpp src/agora/alsa_player.cpp \
              src/agora/yuyv_convert.cpp
 AGORA_FLAGS = -DLLJS_WITH_AGORA -Isrc/agora -Ithird_party/agora_sdk/include \

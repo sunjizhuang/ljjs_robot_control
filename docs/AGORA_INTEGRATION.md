@@ -31,8 +31,9 @@ third_party/
 src/agora/
 ├── agora_service.h/.cpp      # 核心: 生命周期/状态机/回调联动/媒体管线/消息分发
 ├── agora_bridge.h/.cpp       # av_* 指令拦截 + ACK + 遥测出口(RTCM 优先)
-├── v4l2_capture.h/.cpp       # UVC 采集 (YU12/NV12 探测, MJPEG 本期不支持)
+├── v4l2_capture.h/.cpp       # UVC 采集 (格式协商: YU12/NV12 → YUYV/MJPEG 按分辨率择优)
 ├── mpp_encoder.h/.cpp        # RK MPP H.264 (IDR/码率动态联动, EACH_IDR 头)
+├── mpp_mjpeg_decoder.h/.cpp  # MJPEG→NV12 MPP 硬解 (720p/1080p 高分辨率摄像头)
 ├── alsa_capture.h/.cpp       # 16k/1ch/20ms PCM 采集
 ├── alsa_player.h/.cpp        # 下行播放 (RingBuffer 防延迟累积)
 ├── av_pacer.h                # 发送节奏器
@@ -134,6 +135,9 @@ b.关键帧即时响应（防花屏）
 c.精细的 YUYV 降级转换
   应对了 UVC 摄像头不支持输出 YUV420 的痛点。如果读到的是 YUYV，代码会动态分配一块 conv_buf_ 内存，用纯 C 函数 yuyvToNv12 做无损重排，再送给编码器。
 
+c2.MJPEG 硬解直通（MppMjpegDecoder）
+  应对仅 MJPEG 或"YUYV 低分辨率 + MJPEG 高分辨率"并存的 UVC 摄像头（如绿联 4K）。采集线程把 JPEG 帧送入 RK MPP 硬解（MPP_VIDEO_CodingMJPEG），输出打包 NV12 后直接进入编码链。解码失败自动跳帧（每 100 次告警一次），不阻塞、不崩溃；输出格式按 RK 规格假设为 NV12 (420SP)，异常时有一次性 ERR 日志。
+
 d.环形队列防积压（背压控制）
   video_queue_ 的最大长度被死死限制在 3 帧。
   如果网络严重卡顿，导致发送线程变慢，采集/编码线程依然会疯狂产帧。此时队列满了，就会直接丢弃最旧的帧（pop_front()），绝对不让延迟累积，保证用户看到的永远是“最新”的画面。
@@ -142,7 +146,7 @@ e.粘包与防碎包（发送节拍器）
 使用 AvPacer 控制发送频率。网络底层绝不会瞬间把一堆帧挤出去导致 UDP 丢包，也不会因为太慢导致画面卡顿。
 
 支持的编码情况:
-视频发送层极其灵活，支持 两种视频模式，以及 三种采集格式：
+视频发送层极其灵活，支持 两种视频模式，以及 四种采集格式：
 
 8.2. 两种视频编码模式（cfg.video.mode）
 a."h264" 模式（推荐，默认模式）：
@@ -155,11 +159,11 @@ b."yuv" 直传模式：
 发送时，info.data_type = VIDEO_DATA_TYPE_YUV420。
 缺点：带宽消耗极大（720p 一帧就需要 1.3MB），但代码里限制了仅当摄像头本身输出 YU12 时才允许开启。
 
-c. 三种采集格式支持（V4l2Capture::PixFormat）
+c. 四种采集格式支持（V4l2Capture::PixFormat）
 NV12：直接送入 MPP，零转换。             ---(4:2:0),读取时的内存不跳跃,硬件编码（MPP）的完美形态,
 YU12 (I420)：直接送入 MPP，零转换。      ---YU12 (I420)高压缩（4:2:0）。每 4 个像素共享一组 UV 颜色信息
 YUYV (4:2:2)：软件转 NV12 后送入 MPP。    ---YUYV (4:2:2) ,无压缩,一个像素平均占 2 字节
-MJPEG：当前版本不支持（代码里直接报错并建议换摄像头）。
+MJPEG：MPP 硬解为 NV12 后送入 MPP。       ---压缩格式, USB 带宽占用小, 高分辨率 (720p/1080p) 档位的唯一通道
 
 d.视频整体流程（数据链路）
 整个视频数据流走的是多线程流水线（Pipeline）模型:
@@ -168,6 +172,7 @@ d.视频整体流程（数据链路）
 [V4l2Capture 采集线程] 
       ↓ (原始帧回调 onCapturedVideoFrame)
 [格式转换 (可选)] ── 若是 YUYV 格式 ──> [yuyvToNv12 软件转换]
+                └─ 若是 MJPEG 格式 ─> [MppMjpegDecoder MPP 硬解 → NV12]
       ↓ (送入编码器)
 [MppEncoder 硬件编码器] ──> 吐出 H.264 裸流
       ↓ (PacketCallback)
@@ -191,11 +196,17 @@ video.width/height
 								帧率 (fps)：强建议降到 15。4K 30fps 的实时硬编+推流对系统的瞬时冲击极大
 								建议设为 30（2秒一个 I 帧）。因为 4K 的 I 帧非常大（可能高达 100KB+），如果 GOP 太小，网络会被 I 帧瞬间塞满；
 		
-	要 1080p 的高清：必须去改代码，让 V4l2Capture 接收 MJPG 格式，然后写一个 MJPEG 转 NV12 的函数（或者用 MPP 硬解），然后再给 H.264 编码器。
-	只有这样，你才能在这个摄像头上跑出 1080p @ 25fps 的丝滑画面。
+	要 1080p 的高清：现已支持，无需改代码。把 video.width/height 改为 1920x1080（本摄像头 MJPG 档位支持 1080p@30），程序会通过格式协商自动选用 MJPEG 并经 MPP 硬解转 NV12；
+	同时把 bitrate_kbps 提到 2500-3000。
 	
-	想要 1080p 分辨率 + 25 帧 + H.264 编码，你必须去修改 v4l2_capture.cpp，让它支持请求 V4L2_PIX_FMT_MJPEG，并在回调里引入 JPEG 解码功能（无论是软件 libjpeg 还是 RK 的 MPP 硬解），
-	把收到的 JPEG 解成 NV12，再送进 MPP。这是做实时音视频推流必须迈过的一道坎。
+	格式协商规则（v4l2_capture.cpp，R1→R3 三轮）：
+	  R1: 请求分辨率下直接尝试 YU12 → NV12（零转换，绝对优先）；
+	  R2: 请求分辨率不支持时，枚举设备真实支持尺寸自动降级（仍优先 YUV420）；
+	  R3: 设备完全没有 YUV420 时，YUYV 与 MJPEG 各自取可达最优尺寸，
+	      与请求分辨率比面积差距（gap = |可达面积 - 请求面积|），小者胜；
+	      gap 相同优先 YUYV（免解码，CPU 开销低）。胜者设置失败自动回退次优。
+	  例：请求 1280x720，YUYV 最近 640x480（gap 614400）vs MJPEG 精确命中（gap 0）→ 选 MJPEG。
+	  实际协商结果看启动日志：[v4l2] 已打开 /dev/videoX: <格式> <分辨率>@<帧率>
 
 *********************************************************************************
 video.width.bitrate_kbps
@@ -291,7 +302,7 @@ rtm.operator_uid: "operator-1"   	# peer/both 模式的默认对端（远端控�
 ## 10. 已知限制 / 后续项
 
 1. **YUV420 直传模式**（`video.mode: yuv`）依赖 SDK 对 `VIDEO_DATA_TYPE_YUV420` 的编码支持，未经实测；默认且推荐 `h264` 模式。首次使用 yuv 模式请先用 hello_rtsa 验证。
-2. **MJPEG 摄像头**本期不支持（需 MPP JPEG 硬解前置级, 见 v4l2_capture.cpp TODO）。
+2. **MJPEG 硬解**已支持（MppMjpegDecoder，MPP 硬解 MJPEG→NV12）。JPEG 解码器输出格式按 RK 规格假设为 NV12 (420SP)，个别固件若输出其它格式会有一次性 ERR 日志并丢弃该流，属板上实测确认项。
 3. **VAD** 仅预留接口与配置（`agora.vad.enabled`），本期恒直通。
 4. 下行播放采样率默认跟随上行配置（16k）；若对讲音调异常，设置 `agora.audio.play_sample_rate`（SDK 解码输出采样率可能与上行不同）。
 5. RTM 无自动重登（进程级常驻）; RTC 断线由 SDK 自动重连, 重连成功回调会重启媒体管线。

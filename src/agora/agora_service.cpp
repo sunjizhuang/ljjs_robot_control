@@ -492,14 +492,31 @@ void AgoraService::openVideoPipeline(std::string& err)
     /* 编码 (mpp 模式) 或直传 (yuv 模式) */
     if (cfg.video.mode == "h264") {
         bool nv12;
-        if (v4l2_.format() == V4l2Capture::FMT_NV12 ||
-            v4l2_.format() == V4l2Capture::FMT_YUYV) {
+        if (v4l2_.format() == V4l2Capture::FMT_MJPEG) {
+            /* MJPEG: MPP 硬解为 NV12 后编码 (支持 720p/1080p 高分辨率档位)。
+             * 输入缓冲上限: 优先用驱动 sizeimage; 个别驱动对 MJPEG 上报 0,
+             * 兜底取 2*w*h (单帧 MJPEG 实际不会超过裸 YUV420 的两倍) */
+            size_t in_cap = v4l2_.frameSize();
+            if (in_cap == 0) {
+                in_cap = (size_t)v4l2_.actualWidth() * v4l2_.actualHeight() * 2;
+                LOG_WARN("[%s] 驱动未上报 MJPEG sizeimage, 输入缓冲按 %zu 字节兜底",
+                         TAG, in_cap);
+            }
+            if (!mjpeg_dec_.open(v4l2_.actualWidth(), v4l2_.actualHeight(),
+                                 in_cap, err)) {
+                v4l2_.close();
+                return;
+            }
+            nv12 = true;
+        } else if (v4l2_.format() == V4l2Capture::FMT_NV12 ||
+                   v4l2_.format() == V4l2Capture::FMT_YUYV) {
             nv12 = true;
         } else {
             nv12 = false;   /* YU12 (I420) */
         }
         if (!encoder_.open(v4l2_.actualWidth(), v4l2_.actualHeight(), v4l2_.actualFps(),
                            cfg.video.bitrate_kbps, cfg.video.gop, nv12, err)) {
+            mjpeg_dec_.close();
             v4l2_.close();
             return;
         }
@@ -515,20 +532,40 @@ void AgoraService::openVideoPipeline(std::string& err)
             conv_buf_.resize((size_t)conv_w_ * conv_h_ * 3 / 2);
             LOG_INFO("[%s] 摄像头输出 YUYV, 启用软件转 NV12 (%dx%d)",
                      TAG, conv_w_, conv_h_);
-        }
-        v4l2_.setFrameCallback(
-            [this](const uint8_t* d, size_t l) {
-                if (conv_w_ > 0) {
-                    yuyvToNv12(d, conv_buf_.data(), conv_w_, conv_h_);
-                    onCapturedVideoFrame(conv_buf_.data(), conv_buf_.size());
-                } else {
+        } else if (v4l2_.format() == V4l2Capture::FMT_MJPEG) {
+            /* MJPEG: 采集回调里 MPP 硬解 → NV12 → 编码链 */
+            mjpeg_buf_.clear();
+            mjpeg_fail_cnt_ = 0;
+            v4l2_.setFrameCallback(
+                [this](const uint8_t* d, size_t l) {
+                    mjpeg_buf_.resize(mjpeg_dec_.frameSize());
+                    if (mjpeg_dec_.decode(d, l, mjpeg_buf_)) {
+                        onCapturedVideoFrame(mjpeg_buf_.data(), mjpeg_buf_.size());
+                    } else {
+                        /* 解码失败跳帧, 每 100 次告警一次防刷屏 */
+                        if (++mjpeg_fail_cnt_ % 100 == 1) {
+                            LOG_WARN("[%s] MJPEG 解码失败 (累计 %llu 次, 跳帧)",
+                                     TAG, (unsigned long long)mjpeg_fail_cnt_);
+                        }
+                    }
+                });
+        } else {
+            v4l2_.setFrameCallback(
+                [this](const uint8_t* d, size_t l) {
                     onCapturedVideoFrame(d, l);
-                }
-            });
+                });
+        }
     } else {
         /* yuv 直传: 格式必须是 YU12 (VIDEO_DATA_TYPE_YUV420) */
         if (v4l2_.format() != V4l2Capture::FMT_YU12) {
-            err = "yuv 直传模式要求摄像头输出 YU12(I420), 实际: NV12";
+            const char* f = "UNKNOWN";
+            switch (v4l2_.format()) {
+            case V4l2Capture::FMT_YUYV:  f = "YUYV"; break;
+            case V4l2Capture::FMT_NV12:  f = "NV12"; break;
+            case V4l2Capture::FMT_MJPEG: f = "MJPEG"; break;
+            default: break;
+            }
+            err = std::string("yuv 直传模式要求摄像头输出 YU12(I420), 实际: ") + f;
             v4l2_.close();
             return;
         }
@@ -552,6 +589,9 @@ void AgoraService::closeVideoPipeline()
     v4l2_.stop();
     v4l2_.close();
     encoder_.close();
+    mjpeg_dec_.close();
+    mjpeg_buf_.clear();
+    mjpeg_fail_cnt_ = 0;
 
     if (video_thread_.joinable()) {
         /* sendLoop 以 running_ 为退出条件, 这里先置 running_=false 由 stop() 兜底;

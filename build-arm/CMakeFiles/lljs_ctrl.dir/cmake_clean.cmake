@@ -4,6 +4,7 @@ file(REMOVE_RECURSE
   "CMakeFiles/lljs_ctrl.dir/src/agora/alsa_capture.cpp.o"
   "CMakeFiles/lljs_ctrl.dir/src/agora/alsa_player.cpp.o"
   "CMakeFiles/lljs_ctrl.dir/src/agora/mpp_encoder.cpp.o"
+  "CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.o"
   "CMakeFiles/lljs_ctrl.dir/src/agora/v4l2_capture.cpp.o"
   "CMakeFiles/lljs_ctrl.dir/src/agora/yuyv_convert.cpp.o"
   "CMakeFiles/lljs_ctrl.dir/src/config/yaml_config.cpp.o"

@@ -9,6 +9,7 @@ set(CMAKE_DEPENDS_CHECK_CXX
   "/workspace/ljjs_robot_control/src/agora/alsa_capture.cpp" "/workspace/ljjs_robot_control/build-arm/CMakeFiles/lljs_ctrl.dir/src/agora/alsa_capture.cpp.o"
   "/workspace/ljjs_robot_control/src/agora/alsa_player.cpp" "/workspace/ljjs_robot_control/build-arm/CMakeFiles/lljs_ctrl.dir/src/agora/alsa_player.cpp.o"
   "/workspace/ljjs_robot_control/src/agora/mpp_encoder.cpp" "/workspace/ljjs_robot_control/build-arm/CMakeFiles/lljs_ctrl.dir/src/agora/mpp_encoder.cpp.o"
+  "/workspace/ljjs_robot_control/src/agora/mpp_mjpeg_decoder.cpp" "/workspace/ljjs_robot_control/build-arm/CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.o"
   "/workspace/ljjs_robot_control/src/agora/v4l2_capture.cpp" "/workspace/ljjs_robot_control/build-arm/CMakeFiles/lljs_ctrl.dir/src/agora/v4l2_capture.cpp.o"
   "/workspace/ljjs_robot_control/src/agora/yuyv_convert.cpp" "/workspace/ljjs_robot_control/build-arm/CMakeFiles/lljs_ctrl.dir/src/agora/yuyv_convert.cpp.o"
   "/workspace/ljjs_robot_control/src/config/yaml_config.cpp" "/workspace/ljjs_robot_control/build-arm/CMakeFiles/lljs_ctrl.dir/src/config/yaml_config.cpp.o"

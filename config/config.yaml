@@ -157,15 +157,19 @@ agora:
     subscribe: false             # 是否订阅远端媒体流（纯推流 false；双向对讲时音频订阅仍生效）
 
   # ── 视频采集与编码（V4L2 + RK3588 MPP） ──
+  # 格式协商规则（v4l2_capture.cpp）: 优先 YU12/NV12（零转换直编）;
+  # 设备无 YUV420 时, YUYV 与 MJPEG 按"可达分辨率与请求的匹配度"择优
+  # （面积差距小者胜, 同差距优先 YUYV）。MJPEG 摄像头经 MPP 硬解转 NV12,
+  # 支持 720p/1080p 高分辨率档位。实际协商结果看启动日志 [v4l2] 已打开 ... 行。
   video:
     enabled: true
-    device: "/dev/video21"       # UVC 设备节点（运行时自动探测 YU12/NV12/MJPEG）
-    mode: "h264"                 # h264: YUV→MPP硬编H264（默认）; yuv: YUV420直传SDK（需SDK支持）
-    width: 1280                  # 720p，需 16 对齐
+    device: "/dev/video21"       # UVC 设备节点
+    mode: "h264"                 # h264: YUV/MJPEG→MPP硬编H264（默认）; yuv: YU12直传SDK（需SDK支持）
+    width: 1280                  # 720p，需 16 对齐; MJPEG 摄像头可上 1920x1080
     height: 720
-    fps: 25
-    bitrate_kbps: 1000           # 建议区间 1500-2000（带宽回调会动态调整）
-    gop: 50                      # 关键帧间隔: 板端实际 10fps → 2s 一个 IDR，加快 Web 首帧
+    fps: 25                      # 建议 30（与摄像头 MJPEG/YUYV 档位对齐, 避免驱动取整）
+    bitrate_kbps: 1000           # 720p 建议 1500-2000; 1080p 建议 2500-3000（带宽回调会动态调整）
+    gop: 30                      # 关键帧间隔: 建议≈帧率（约1s一个IDR）; Web入会时SDK会主动请求关键帧
 
   # ── 音频（ALSA，双向对讲） ──
   audio:

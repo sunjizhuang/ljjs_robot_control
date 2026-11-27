@@ -73,7 +73,7 @@ class TestClient:
                 try:
                     while self.running and not stop.is_set():
                         r,_,_=select.select([sys.stdin],[],[],0.2)
-                        if r and sys.stdin.read(1).lower() in ('q','\\x1b'):stop.set();break
+                        if r and sys.stdin.read(1).lower() in ('q','\x1b'):stop.set();break
                 finally:termios.tcsetattr(fd,termios.TCSADRAIN,old)
             except (ImportError,OSError):
                 while self.running and not stop.is_set():
@@ -81,7 +81,7 @@ class TestClient:
                         if input("仪表盘输入 q 退出> ").strip().lower()=='q':stop.set()
                     except (EOFError,KeyboardInterrupt):stop.set()
         threading.Thread(target=key_loop,daemon=True).start()
-        print("\\x1b[2J\\x1b[H\\x1b[?25l",end="")
+        print("\x1b[2J\x1b[H\x1b[?25l",end="")
         try:
             while self.running and not stop.is_set():
                 last,count,rates=self.snapshot(); s=last.get("0x0901",{}); a=last.get("0x0902",{}); v=last.get("0x0903",{})
@@ -97,8 +97,8 @@ class TestClient:
                 lines += ["  " + "  ".join(f"J{i+1:02d}:{safe(av[i]) if i<len(av) else 0:+.3f}" for i in range(12))]
                 lines += ["", "[0903 JOINT VELOCITY]"]
                 lines += ["  " + "  ".join(f"J{i+1:02d}:{safe(vv[i]) if i<len(vv) else 0:+.3f}" for i in range(12)), "", "="*92]
-                sys.stdout.write("\\x1b[H"+"\\n".join(lines)+"\\x1b[J"); sys.stdout.flush(); time.sleep(interval)
-        finally: print("\\x1b[?25h\\n",end="")
+                sys.stdout.write("\x1b[H"+"\n".join(lines)+"\x1b[J"); sys.stdout.flush(); time.sleep(interval)
+        finally: print("\x1b[?25h\n",end="")
 
 
 def keyboard_control(s, speed=0.3, strafe=0.2, yaw_speed=0.5, interval=0.05):

@@ -17,6 +17,7 @@
 
 #include "v4l2_capture.h"
 #include "mpp_encoder.h"
+#include "mpp_mjpeg_decoder.h"
 #include "alsa_capture.h"
 #include "alsa_player.h"
 #include "av_pacer.h"
@@ -192,6 +193,11 @@ private:
     int                 conv_w_ = 0;
     int                 conv_h_ = 0;
     std::vector<uint8_t> conv_buf_;
+
+    /* MJPEG 摄像头 → MPP 硬解 NV12 (解码输出缓冲在帧回调内复用) */
+    MppMjpegDecoder     mjpeg_dec_;
+    std::vector<uint8_t> mjpeg_buf_;
+    uint64_t            mjpeg_fail_cnt_ = 0;
 
     std::thread video_thread_;
     std::atomic<bool> video_stop_{false};

@@ -65,9 +65,9 @@ bool V4l2Capture::open(const std::string& dev, int width, int height, int fps, s
     /* 格式探测 (多轮):
      *   R1: 请求分辨率下 YU12 → NV12 (免转换直送编码器)
      *   R2: YU12/NV12 在请求分辨率不可用 → 枚举设备真实支持尺寸自动降级
-     *   R3: 仍无 YUV420 裸格式 (很多 UVC 摄像头只有 YUYV/MJPEG) → YUYV
-     *       (采集层直接输出 YUYV, 上层用 yuyvToNv12 软件转换后编码)
-     *   R4: 仅 MJPEG → 明确报错 (不支持解码) */
+     *   R3: 仍无 YUV420 裸格式 (很多 UVC 摄像头只有 YUYV/MJPEG) →
+     *       YUYV 与 MJPEG 按"可达分辨率与请求的匹配度"择优 (同差距优先 YUYV);
+     *       YUYV 上层软件转 NV12, MJPEG 上层 MppMjpegDecoder 硬解转 NV12 */
     width_  = width;
     height_ = height;
     fps_    = fps;
@@ -126,33 +126,53 @@ bool V4l2Capture::open(const std::string& dev, int width, int height, int fps, s
     }
 
     if (!matched) {
-        /* R3: YUYV (4:2:2) — 先请求分辨率, 再自动降级 */
-        const uint32_t yuyv_v4l = V4L2_PIX_FMT_YUYV;
-        if (tryFormat(yuyv_v4l)) {
-            fmt_ = FMT_YUYV;
-            matched = true;
-            LOG_WARN("[%s] 设备无 YUV420 裸格式, 采用 YUYV %dx%d (上层软件转 NV12)",
-                     TAG, width_, height_);
-        } else if (pickBest(yuyv_v4l, width_, height_) && tryFormat(yuyv_v4l)) {
-            fmt_ = FMT_YUYV;
-            matched = true;
-            LOG_WARN("[%s] 设备无 YUV420 裸格式, 采用 YUYV %dx%d (降级分辨率, "
-                     "上层软件转 NV12)", TAG, width_, height_);
+        /* R3: 无 YUV420 裸格式 → YUYV 与 MJPEG 按"可达分辨率与请求的匹配度"择优:
+         * 两候选各自枚举尺寸取最优, 与请求分辨率比面积差距, 小者胜;
+         * 差距相同优先 YUYV (免解码, CPU 开销低)。
+         * 这样 YUYV(低分辨率)+MJPEG(高分辨率) 并存的摄像头在请求高分辨率时
+         * 才能正确选到 MJPEG, 而不是被驱动降级到低分辨率 YUYV。 */
+        struct RawCand {
+            uint32_t               v4l;
+            V4l2Capture::PixFormat id;
+            const char*            name;
+            int                    bw, bh;
+            long                   gap;
+        };
+        const long want_px = (long)width * height;
+        RawCand cands[2] = {
+            { V4L2_PIX_FMT_YUYV,  FMT_YUYV,  "YUYV",  0, 0, 0 },
+            { V4L2_PIX_FMT_MJPEG, FMT_MJPEG, "MJPEG", 0, 0, 0 },
+        };
+        int best = -1;
+        for (int i = 0; i < 2; ++i) {
+            if (!pickBest(cands[i].v4l, cands[i].bw, cands[i].bh)) continue;
+            long gap = (long)cands[i].bw * cands[i].bh - want_px;
+            cands[i].gap = (gap < 0) ? -gap : gap;
+            if (best < 0 || cands[i].gap < cands[best].gap) best = i;
         }
-    }
 
-    if (!matched) {
-        /* R4: 仅 MJPEG → 给出明确错误 */
-        if (tryFormat(V4L2_PIX_FMT_MJPEG)) {
-            fmt_ = FMT_MJPEG;
-            err = dev + " 在任何分辨率下都不支持 YU12/NV12/YUYV 裸输出 (仅 MJPEG)。"
-                      "本期不支持 MJPEG 自动解码, 请更换摄像头, 或等待后续 "
-                      "MJPEG 硬解支持 (MPP_VIDEO_CodingMJPEG)";
-        } else {
-            err = dev + " 不支持 YUYV/YU12/NV12/MJPEG 任何一种输出格式";
+        /* 优者先行, 设置失败再试次优 */
+        for (int k = 0; best >= 0 && k < 2; ++k) {
+            const int i = (best + k) % 2;
+            if (cands[i].bw <= 0) continue;
+            width_  = cands[i].bw;
+            height_ = cands[i].bh;
+            if (tryFormat(cands[i].v4l)) {
+                fmt_ = cands[i].id;
+                matched = true;
+                LOG_INFO("[%s] 设备无 YUV420 裸格式, 采用 %s %dx%d%s (上层%s转 NV12)",
+                         TAG, cands[i].name, width_, height_,
+                         (width_ != width || height_ != height) ? " (降级分辨率)" : "",
+                         (fmt_ == FMT_MJPEG) ? "MPP 硬解" : "软件");
+                break;
+            }
         }
-        close();
-        return false;
+
+        if (!matched) {
+            err = dev + " 不支持 YUYV/YU12/NV12/MJPEG 任何一种输出格式";
+            close();
+            return false;
+        }
     }
 
     /* 实际分辨率/帧率由驱动回填 */

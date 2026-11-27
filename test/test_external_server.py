@@ -367,9 +367,9 @@ def velocity_test(s):
 def telemetry_test(s):
     print("\n=== 1.3 接收信息 ===")
     seconds = ask_float("观察秒数", 5)
-    before, _ = s.snapshot()
+    before, _, _ = s.snapshot()
     time.sleep(max(0.1, seconds))
-    after, latest = s.snapshot()
+    after, latest, _ = s.snapshot()
     for code in ("0x0901","0x0902","0x0903"):
         print(f"{code}: +{after.get(code,0)-before.get(code,0)} 条")
     if latest.get("0x0901"):

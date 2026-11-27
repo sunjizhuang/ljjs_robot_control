@@ -11,6 +11,7 @@ CMakeFiles/lljs_ctrl.dir/src/agora/agora_bridge.cpp.o
  /workspace/ljjs_robot_control/src/agora/av_pacer.h
  /workspace/ljjs_robot_control/src/agora/av_source.h
  /workspace/ljjs_robot_control/src/agora/mpp_encoder.h
+ /workspace/ljjs_robot_control/src/agora/mpp_mjpeg_decoder.h
  /workspace/ljjs_robot_control/src/agora/v4l2_capture.h
  /workspace/ljjs_robot_control/src/config/yaml_config.h
  /workspace/ljjs_robot_control/src/util/json.h
@@ -24,6 +25,7 @@ CMakeFiles/lljs_ctrl.dir/src/agora/agora_service.cpp.o
  /workspace/ljjs_robot_control/src/agora/av_pacer.h
  /workspace/ljjs_robot_control/src/agora/av_source.h
  /workspace/ljjs_robot_control/src/agora/mpp_encoder.h
+ /workspace/ljjs_robot_control/src/agora/mpp_mjpeg_decoder.h
  /workspace/ljjs_robot_control/src/agora/v4l2_capture.h
  /workspace/ljjs_robot_control/src/agora/yuyv_convert.h
  /workspace/ljjs_robot_control/src/config/yaml_config.h
@@ -93,6 +95,25 @@ CMakeFiles/lljs_ctrl.dir/src/agora/mpp_encoder.cpp.o
  /workspace/ljjs_robot_control/src/agora/mpp_encoder.cpp
  /workspace/ljjs_robot_control/src/agora/mpp_encoder.h
  /workspace/ljjs_robot_control/src/util/log.h
+CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.o
+ ../third_party/rockchip_mpp/include/rockchip/mpp_buffer.h
+ ../third_party/rockchip_mpp/include/rockchip/mpp_err.h
+ ../third_party/rockchip_mpp/include/rockchip/mpp_frame.h
+ ../third_party/rockchip_mpp/include/rockchip/mpp_meta.h
+ ../third_party/rockchip_mpp/include/rockchip/mpp_packet.h
+ ../third_party/rockchip_mpp/include/rockchip/mpp_task.h
+ ../third_party/rockchip_mpp/include/rockchip/rk_mpi.h
+ ../third_party/rockchip_mpp/include/rockchip/rk_mpi_cmd.h
+ ../third_party/rockchip_mpp/include/rockchip/rk_type.h
+ ../third_party/rockchip_mpp/include/rockchip/rk_vdec_cfg.h
+ ../third_party/rockchip_mpp/include/rockchip/rk_vdec_cmd.h
+ ../third_party/rockchip_mpp/include/rockchip/rk_venc_cfg.h
+ ../third_party/rockchip_mpp/include/rockchip/rk_venc_cmd.h
+ ../third_party/rockchip_mpp/include/rockchip/rk_venc_rc.h
+ ../third_party/rockchip_mpp/include/rockchip/rk_venc_ref.h
+ /workspace/ljjs_robot_control/src/agora/mpp_mjpeg_decoder.cpp
+ /workspace/ljjs_robot_control/src/agora/mpp_mjpeg_decoder.h
+ /workspace/ljjs_robot_control/src/util/log.h
 CMakeFiles/lljs_ctrl.dir/src/agora/v4l2_capture.cpp.o
  /workspace/ljjs_robot_control/src/agora/v4l2_capture.cpp
  /workspace/ljjs_robot_control/src/agora/v4l2_capture.h
@@ -156,6 +177,7 @@ CMakeFiles/lljs_ctrl.dir/src/main.cpp.o
  /workspace/ljjs_robot_control/src/agora/av_pacer.h
  /workspace/ljjs_robot_control/src/agora/av_source.h
  /workspace/ljjs_robot_control/src/agora/mpp_encoder.h
+ /workspace/ljjs_robot_control/src/agora/mpp_mjpeg_decoder.h
  /workspace/ljjs_robot_control/src/agora/v4l2_capture.h
  /workspace/ljjs_robot_control/src/config/config.h
  /workspace/ljjs_robot_control/src/config/yaml_config.h

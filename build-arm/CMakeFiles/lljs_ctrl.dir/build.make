@@ -291,9 +291,22 @@ CMakeFiles/lljs_ctrl.dir/src/agora/mpp_encoder.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/lljs_ctrl.dir/src/agora/mpp_encoder.cpp.s"
 	aarch64-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /workspace/ljjs_robot_control/src/agora/mpp_encoder.cpp -o CMakeFiles/lljs_ctrl.dir/src/agora/mpp_encoder.cpp.s
 
+CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.o: CMakeFiles/lljs_ctrl.dir/flags.make
+CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.o: ../src/agora/mpp_mjpeg_decoder.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/workspace/ljjs_robot_control/build-arm/CMakeFiles --progress-num=$(CMAKE_PROGRESS_19) "Building CXX object CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.o"
+	aarch64-linux-gnu-g++  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.o -c /workspace/ljjs_robot_control/src/agora/mpp_mjpeg_decoder.cpp
+
+CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.i"
+	aarch64-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /workspace/ljjs_robot_control/src/agora/mpp_mjpeg_decoder.cpp > CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.i
+
+CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.s"
+	aarch64-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /workspace/ljjs_robot_control/src/agora/mpp_mjpeg_decoder.cpp -o CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.s
+
 CMakeFiles/lljs_ctrl.dir/src/agora/alsa_capture.cpp.o: CMakeFiles/lljs_ctrl.dir/flags.make
 CMakeFiles/lljs_ctrl.dir/src/agora/alsa_capture.cpp.o: ../src/agora/alsa_capture.cpp
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/workspace/ljjs_robot_control/build-arm/CMakeFiles --progress-num=$(CMAKE_PROGRESS_19) "Building CXX object CMakeFiles/lljs_ctrl.dir/src/agora/alsa_capture.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/workspace/ljjs_robot_control/build-arm/CMakeFiles --progress-num=$(CMAKE_PROGRESS_20) "Building CXX object CMakeFiles/lljs_ctrl.dir/src/agora/alsa_capture.cpp.o"
 	aarch64-linux-gnu-g++  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles/lljs_ctrl.dir/src/agora/alsa_capture.cpp.o -c /workspace/ljjs_robot_control/src/agora/alsa_capture.cpp
 
 CMakeFiles/lljs_ctrl.dir/src/agora/alsa_capture.cpp.i: cmake_force
@@ -306,7 +319,7 @@ CMakeFiles/lljs_ctrl.dir/src/agora/alsa_capture.cpp.s: cmake_force
 
 CMakeFiles/lljs_ctrl.dir/src/agora/alsa_player.cpp.o: CMakeFiles/lljs_ctrl.dir/flags.make
 CMakeFiles/lljs_ctrl.dir/src/agora/alsa_player.cpp.o: ../src/agora/alsa_player.cpp
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/workspace/ljjs_robot_control/build-arm/CMakeFiles --progress-num=$(CMAKE_PROGRESS_20) "Building CXX object CMakeFiles/lljs_ctrl.dir/src/agora/alsa_player.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/workspace/ljjs_robot_control/build-arm/CMakeFiles --progress-num=$(CMAKE_PROGRESS_21) "Building CXX object CMakeFiles/lljs_ctrl.dir/src/agora/alsa_player.cpp.o"
 	aarch64-linux-gnu-g++  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles/lljs_ctrl.dir/src/agora/alsa_player.cpp.o -c /workspace/ljjs_robot_control/src/agora/alsa_player.cpp
 
 CMakeFiles/lljs_ctrl.dir/src/agora/alsa_player.cpp.i: cmake_force
@@ -319,7 +332,7 @@ CMakeFiles/lljs_ctrl.dir/src/agora/alsa_player.cpp.s: cmake_force
 
 CMakeFiles/lljs_ctrl.dir/src/agora/yuyv_convert.cpp.o: CMakeFiles/lljs_ctrl.dir/flags.make
 CMakeFiles/lljs_ctrl.dir/src/agora/yuyv_convert.cpp.o: ../src/agora/yuyv_convert.cpp
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/workspace/ljjs_robot_control/build-arm/CMakeFiles --progress-num=$(CMAKE_PROGRESS_21) "Building CXX object CMakeFiles/lljs_ctrl.dir/src/agora/yuyv_convert.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/workspace/ljjs_robot_control/build-arm/CMakeFiles --progress-num=$(CMAKE_PROGRESS_22) "Building CXX object CMakeFiles/lljs_ctrl.dir/src/agora/yuyv_convert.cpp.o"
 	aarch64-linux-gnu-g++  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles/lljs_ctrl.dir/src/agora/yuyv_convert.cpp.o -c /workspace/ljjs_robot_control/src/agora/yuyv_convert.cpp
 
 CMakeFiles/lljs_ctrl.dir/src/agora/yuyv_convert.cpp.i: cmake_force
@@ -350,6 +363,7 @@ lljs_ctrl_OBJECTS = \
 "CMakeFiles/lljs_ctrl.dir/src/agora/agora_bridge.cpp.o" \
 "CMakeFiles/lljs_ctrl.dir/src/agora/v4l2_capture.cpp.o" \
 "CMakeFiles/lljs_ctrl.dir/src/agora/mpp_encoder.cpp.o" \
+"CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.o" \
 "CMakeFiles/lljs_ctrl.dir/src/agora/alsa_capture.cpp.o" \
 "CMakeFiles/lljs_ctrl.dir/src/agora/alsa_player.cpp.o" \
 "CMakeFiles/lljs_ctrl.dir/src/agora/yuyv_convert.cpp.o"
@@ -375,6 +389,7 @@ lljs_ctrl: CMakeFiles/lljs_ctrl.dir/src/agora/agora_service.cpp.o
 lljs_ctrl: CMakeFiles/lljs_ctrl.dir/src/agora/agora_bridge.cpp.o
 lljs_ctrl: CMakeFiles/lljs_ctrl.dir/src/agora/v4l2_capture.cpp.o
 lljs_ctrl: CMakeFiles/lljs_ctrl.dir/src/agora/mpp_encoder.cpp.o
+lljs_ctrl: CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.o
 lljs_ctrl: CMakeFiles/lljs_ctrl.dir/src/agora/alsa_capture.cpp.o
 lljs_ctrl: CMakeFiles/lljs_ctrl.dir/src/agora/alsa_player.cpp.o
 lljs_ctrl: CMakeFiles/lljs_ctrl.dir/src/agora/yuyv_convert.cpp.o
@@ -389,7 +404,7 @@ lljs_ctrl: ../third_party/agora_sdk/lib/aarch64/libagora-rtc-sdk.so
 lljs_ctrl: ../third_party/rockchip_mpp/lib/aarch64/librockchip_mpp.so
 lljs_ctrl: ../third_party/alsa/lib/aarch64/libasound.so
 lljs_ctrl: CMakeFiles/lljs_ctrl.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/workspace/ljjs_robot_control/build-arm/CMakeFiles --progress-num=$(CMAKE_PROGRESS_22) "Linking CXX executable lljs_ctrl"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/workspace/ljjs_robot_control/build-arm/CMakeFiles --progress-num=$(CMAKE_PROGRESS_23) "Linking CXX executable lljs_ctrl"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/lljs_ctrl.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.

@@ -10,6 +10,7 @@ CMakeFiles/lljs_ctrl.dir/src/agora/agora_bridge.cpp.o: ../src/agora/alsa_player.
 CMakeFiles/lljs_ctrl.dir/src/agora/agora_bridge.cpp.o: ../src/agora/av_pacer.h
 CMakeFiles/lljs_ctrl.dir/src/agora/agora_bridge.cpp.o: ../src/agora/av_source.h
 CMakeFiles/lljs_ctrl.dir/src/agora/agora_bridge.cpp.o: ../src/agora/mpp_encoder.h
+CMakeFiles/lljs_ctrl.dir/src/agora/agora_bridge.cpp.o: ../src/agora/mpp_mjpeg_decoder.h
 CMakeFiles/lljs_ctrl.dir/src/agora/agora_bridge.cpp.o: ../src/agora/v4l2_capture.h
 CMakeFiles/lljs_ctrl.dir/src/agora/agora_bridge.cpp.o: ../src/config/yaml_config.h
 CMakeFiles/lljs_ctrl.dir/src/agora/agora_bridge.cpp.o: ../src/util/json.h
@@ -23,6 +24,7 @@ CMakeFiles/lljs_ctrl.dir/src/agora/agora_service.cpp.o: ../src/agora/alsa_player
 CMakeFiles/lljs_ctrl.dir/src/agora/agora_service.cpp.o: ../src/agora/av_pacer.h
 CMakeFiles/lljs_ctrl.dir/src/agora/agora_service.cpp.o: ../src/agora/av_source.h
 CMakeFiles/lljs_ctrl.dir/src/agora/agora_service.cpp.o: ../src/agora/mpp_encoder.h
+CMakeFiles/lljs_ctrl.dir/src/agora/agora_service.cpp.o: ../src/agora/mpp_mjpeg_decoder.h
 CMakeFiles/lljs_ctrl.dir/src/agora/agora_service.cpp.o: ../src/agora/v4l2_capture.h
 CMakeFiles/lljs_ctrl.dir/src/agora/agora_service.cpp.o: ../src/agora/yuyv_convert.h
 CMakeFiles/lljs_ctrl.dir/src/agora/agora_service.cpp.o: ../src/config/yaml_config.h
@@ -93,6 +95,25 @@ CMakeFiles/lljs_ctrl.dir/src/agora/mpp_encoder.cpp.o: ../src/agora/mpp_encoder.c
 CMakeFiles/lljs_ctrl.dir/src/agora/mpp_encoder.cpp.o: ../src/agora/mpp_encoder.h
 CMakeFiles/lljs_ctrl.dir/src/agora/mpp_encoder.cpp.o: ../src/util/log.h
 
+CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.o: ../third_party/rockchip_mpp/include/rockchip/mpp_buffer.h
+CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.o: ../third_party/rockchip_mpp/include/rockchip/mpp_err.h
+CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.o: ../third_party/rockchip_mpp/include/rockchip/mpp_frame.h
+CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.o: ../third_party/rockchip_mpp/include/rockchip/mpp_meta.h
+CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.o: ../third_party/rockchip_mpp/include/rockchip/mpp_packet.h
+CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.o: ../third_party/rockchip_mpp/include/rockchip/mpp_task.h
+CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.o: ../third_party/rockchip_mpp/include/rockchip/rk_mpi.h
+CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.o: ../third_party/rockchip_mpp/include/rockchip/rk_mpi_cmd.h
+CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.o: ../third_party/rockchip_mpp/include/rockchip/rk_type.h
+CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.o: ../third_party/rockchip_mpp/include/rockchip/rk_vdec_cfg.h
+CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.o: ../third_party/rockchip_mpp/include/rockchip/rk_vdec_cmd.h
+CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.o: ../third_party/rockchip_mpp/include/rockchip/rk_venc_cfg.h
+CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.o: ../third_party/rockchip_mpp/include/rockchip/rk_venc_cmd.h
+CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.o: ../third_party/rockchip_mpp/include/rockchip/rk_venc_rc.h
+CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.o: ../third_party/rockchip_mpp/include/rockchip/rk_venc_ref.h
+CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.o: ../src/agora/mpp_mjpeg_decoder.cpp
+CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.o: ../src/agora/mpp_mjpeg_decoder.h
+CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.o: ../src/util/log.h
+
 CMakeFiles/lljs_ctrl.dir/src/agora/v4l2_capture.cpp.o: ../src/agora/v4l2_capture.cpp
 CMakeFiles/lljs_ctrl.dir/src/agora/v4l2_capture.cpp.o: ../src/agora/v4l2_capture.h
 CMakeFiles/lljs_ctrl.dir/src/agora/v4l2_capture.cpp.o: ../src/util/log.h
@@ -155,6 +176,7 @@ CMakeFiles/lljs_ctrl.dir/src/main.cpp.o: ../src/agora/alsa_player.h
 CMakeFiles/lljs_ctrl.dir/src/main.cpp.o: ../src/agora/av_pacer.h
 CMakeFiles/lljs_ctrl.dir/src/main.cpp.o: ../src/agora/av_source.h
 CMakeFiles/lljs_ctrl.dir/src/main.cpp.o: ../src/agora/mpp_encoder.h
+CMakeFiles/lljs_ctrl.dir/src/main.cpp.o: ../src/agora/mpp_mjpeg_decoder.h
 CMakeFiles/lljs_ctrl.dir/src/main.cpp.o: ../src/agora/v4l2_capture.h
 CMakeFiles/lljs_ctrl.dir/src/main.cpp.o: ../src/config/config.h
 CMakeFiles/lljs_ctrl.dir/src/main.cpp.o: ../src/config/yaml_config.h

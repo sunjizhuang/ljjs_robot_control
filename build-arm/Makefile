@@ -258,6 +258,33 @@ src/agora/mpp_encoder.cpp.s:
 	$(MAKE) -f CMakeFiles/lljs_ctrl.dir/build.make CMakeFiles/lljs_ctrl.dir/src/agora/mpp_encoder.cpp.s
 .PHONY : src/agora/mpp_encoder.cpp.s
 
+src/agora/mpp_mjpeg_decoder.o: src/agora/mpp_mjpeg_decoder.cpp.o
+
+.PHONY : src/agora/mpp_mjpeg_decoder.o
+
+# target to build an object file
+src/agora/mpp_mjpeg_decoder.cpp.o:
+	$(MAKE) -f CMakeFiles/lljs_ctrl.dir/build.make CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.o
+.PHONY : src/agora/mpp_mjpeg_decoder.cpp.o
+
+src/agora/mpp_mjpeg_decoder.i: src/agora/mpp_mjpeg_decoder.cpp.i
+
+.PHONY : src/agora/mpp_mjpeg_decoder.i
+
+# target to preprocess a source file
+src/agora/mpp_mjpeg_decoder.cpp.i:
+	$(MAKE) -f CMakeFiles/lljs_ctrl.dir/build.make CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.i
+.PHONY : src/agora/mpp_mjpeg_decoder.cpp.i
+
+src/agora/mpp_mjpeg_decoder.s: src/agora/mpp_mjpeg_decoder.cpp.s
+
+.PHONY : src/agora/mpp_mjpeg_decoder.s
+
+# target to generate assembly for a file
+src/agora/mpp_mjpeg_decoder.cpp.s:
+	$(MAKE) -f CMakeFiles/lljs_ctrl.dir/build.make CMakeFiles/lljs_ctrl.dir/src/agora/mpp_mjpeg_decoder.cpp.s
+.PHONY : src/agora/mpp_mjpeg_decoder.cpp.s
+
 src/agora/v4l2_capture.o: src/agora/v4l2_capture.cpp.o
 
 .PHONY : src/agora/v4l2_capture.o
@@ -714,6 +741,9 @@ help:
 	@echo "... src/agora/mpp_encoder.o"
 	@echo "... src/agora/mpp_encoder.i"
 	@echo "... src/agora/mpp_encoder.s"
+	@echo "... src/agora/mpp_mjpeg_decoder.o"
+	@echo "... src/agora/mpp_mjpeg_decoder.i"
+	@echo "... src/agora/mpp_mjpeg_decoder.s"
 	@echo "... src/agora/v4l2_capture.o"
 	@echo "... src/agora/v4l2_capture.i"
 	@echo "... src/agora/v4l2_capture.s"
