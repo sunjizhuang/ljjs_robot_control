@@ -1,0 +1,27 @@
+[Unit]
+Description=LJJS Robot Control Service
+After=network.target network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/ljjs_robot_control
+
+# ==========================================
+# 【核心修改点】
+# 使用 ExecStartPre 在主程序启动前执行脚本
+# 前面的 "-" 号表示：如果脚本执行报错，也不要影响主程序的启动
+# ==========================================
+ExecStartPre=-/bin/bash /opt/ljjs_robot_control/scripts/net_share_gateway.sh
+
+# 你的主程序启动命令
+ExecStart=/opt/ljjs_robot_control/lljs_ctrl -c /opt/ljjs_robot_control/config/config.yaml
+
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+

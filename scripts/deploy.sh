@@ -7,23 +7,27 @@
 #
 # 示例:
 #   ./scripts/deploy.sh root@192.168.1.100
-#   ./scripts/deploy.sh root@192.168.1.100 /opt/lljs
+#   ./scripts/deploy.sh root@192.168.1.100 /opt/ljjs_robot_control
 #
-# 产物布局 (板端):
+# 产物布局 (板端, 默认 /opt/ljjs_robot_control, 与 lljs_ctrl.service 路径一致):
 #   <目标目录>/
 #   ├── lljs_ctrl            可执行 (aarch64)
 #   ├── config/config.yaml   配置 (板端已有则不覆盖)
-#   └── lib/                 随包动态库
-#       ├── libagora-rtc-sdk.so        (声网 SDK)
-#       ├── libmosquitto.so.1.6.9      (+ 软链接)
-#       ├── libssl.so.1.1 / libcrypto.so.1.1
-#       ├── libasound.so.2             (板上缺失时使用)
-#       └── librockchip_mpp.so.1       (板上缺失时使用)
+#   ├── lib/                 随包动态库
+#   │   ├── libagora-rtc-sdk.so        (声网 SDK)
+#   │   ├── libmosquitto.so.1.6.9      (+ 软链接)
+#   │   ├── libssl.so.1.1 / libcrypto.so.1.1
+#   │   ├── libasound.so.2             (板上缺失时使用)
+#   │   └── librockchip_mpp.so.1       (板上缺失时使用)
+#   └── scripts/             板端运行/服务脚本
+#       ├── run.sh                 运行入口 (库路径+配置校验+日志落盘)
+#       ├── net_share_gateway.sh   eth0 网关/NAT/端口映射 (service 启动前执行)
+#       └── lljs_ctrl.service      systemd 服务单元
 # ══════════════════════════════════════════════════════════════
 set -e
 
 REMOTE=${1:?用法: ./scripts/deploy.sh <user>@<board-ip> [目标目录]}
-DEST=${2:-/opt/lljs}
+DEST=${2:-/opt/ljjs_robot_control}
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 STAGE="$(mktemp -d)/lljs_pkg"
 
@@ -34,8 +38,18 @@ STAGE="$(mktemp -d)/lljs_pkg"
 }
 
 echo "==> 打包产物..."
-mkdir -p "$STAGE/lib" "$STAGE/config"
+mkdir -p "$STAGE/lib" "$STAGE/config" "$STAGE/scripts"
 cp "$ROOT/build-arm/lljs_ctrl" "$STAGE/"
+
+# 板端运行/服务脚本 (scripts/ 下与部署运行直接相关的三个文件)
+for f in run.sh net_share_gateway.sh lljs_ctrl.service; do
+    if [ -f "$ROOT/scripts/$f" ]; then
+        cp "$ROOT/scripts/$f" "$STAGE/scripts/"
+        chmod +x "$STAGE/scripts/$f"
+    else
+        echo "  跳过 (不存在): scripts/$f"
+    fi
+done
 
 # 随包动态库 (全部复制实体文件, 板端统一走 LD_LIBRARY_PATH)
 for f in \
@@ -76,6 +90,9 @@ ssh "$REMOTE" "bash -s" "$DEST" <<CHECK
     arecord -l 2>/dev/null | grep -i "card" | head -2 || echo "  ⚠ 无录音设备 (麦克风)"
     echo "  -- 随包库完整性 (\$DEST/lib) --"
     ls "\$DEST/lib/" 2>/dev/null | head -10
+    echo "  -- 板端脚本 (\$DEST/scripts) --"
+    ls "\$DEST/scripts/" 2>/dev/null
+    chmod +x "\$DEST/scripts/"*.sh 2>/dev/null || true
     echo "  -- 配置键差异 (板端 config.yaml 缺失的键) --"
     CFG="\$DEST/config/config.yaml"
     NEW="\$DEST/config/config.yaml.new"
@@ -99,10 +116,21 @@ CHECK
 cat <<DONE
 
 ═══════════════════════════════════════════════════
-部署完成。板端运行:
+部署完成。板端布局: $DEST
+  lljs_ctrl / config/ / lib/ / scripts/
+
+板端运行 (前台):
   ssh $REMOTE
-  LD_LIBRARY_PATH=$DEST/lib:\$LD_LIBRARY_PATH \\
-      $DEST/lljs_ctrl -c $DEST/config/config.yaml
+  $DEST/scripts/run.sh $DEST/config/config.yaml
+
+板端运行 (systemd 服务, 开机自启):
+  ssh $REMOTE
+  cp $DEST/scripts/lljs_ctrl.service /etc/systemd/system/
+  systemctl daemon-reload
+  systemctl enable --now lljs_ctrl
+  journalctl -u lljs_ctrl -f          # 查看日志
+  # 说明: service 会先执行 scripts/net_share_gateway.sh
+  #       配置 eth0 网关/NAT, 失败不影响主程序启动
 
   注意: config.yaml.new 是新配置, 若为全新设备
   mv $DEST/config/config.yaml.new $DEST/config/config.yaml

@@ -1,6 +1,6 @@
 # 灵境具身机器人控制服务端 (lljs_ctrl)
 
-本项目是运行在边缘计算设备（RK3588、云迹 SC668s 等）上的机器人综合控制服务端。系统采用高度模块化的 C++ 架构，实现对多品牌机器人的底层运动控制、多协议网络通信（TCP/MQTT），并深度集成声网 (Agora) RTSA SDK，提供低延迟实时音视频推流与双向信令能力。
+本项目是运行在边缘计算设备（RK3588、SC668s 等）上的机器人综合控制服务端。系统采用高度模块化的 C++ 架构，实现对多品牌机器人的底层运动控制、多协议网络通信（TCP/MQTT），并深度集成声网 (Agora) RTSA SDK，提供低延迟实时音视频推流与双向信令能力。
 
 - **lljs_ctrl 当前版本**: V1.3.0
 - **Lite3 运动主机协议**: V1.0.7（UDP、小端字节序；控制端口 43893，状态上报接收端口 43897）
@@ -649,38 +649,7 @@ python3 test/test_client.py <板端IP> 9000 --suite       # 自动测试
 
 菜单包含：轴指令 / 步态切换 / 保存数据 / 持续运动 / 速度指令 / 接收信息 / 全部测试 / 仪表盘 / 键盘实时控制。
 
-### 11.4 test_external_server.py（模拟外部控制端 Server）
-
-配合 `network.client_enabled: true`，先启动本工具再启动 lljs_ctrl：
-
-```bash
-python3 test/test_external_server.py 0.0.0.0 9000
-```
-
-服务端显示客户端注册信息（edgeId / robotId / device），并实时打印 0901/0902/0903 遥测。支持 `--dashboard` / `--keyboard` / `--suite`，用法与 test_client.py 一致。
-
-### 11.5 test_mqtt_publish.py（MQTT 指令发布器）
-
-纯标准库实现，无需 paho-mqtt：
-
-```bash
-python3 test/test_mqtt_publish.py 127.0.0.1 1883 device/command '{"cmd":"status"}'
-```
-
----
-
-## 12. 实时仪表盘
-
-```bash
-python3 test/test_client.py 127.0.0.1 9000 --dashboard
-python3 test/test_external_server.py 127.0.0.1 9000 --dashboard
-```
-
-仪表盘固定刷新显示：TCP/LISTEN 连接状态、0901/0902/0903 接收频率与总包数、机器人基本/步态/运动状态、电量、RPY / RPY velocity、位置 / 世界系速度 / 机体系速度、超声波、12 个关节角度、12 个关节速度。按 `Q` 或 `ESC` 退出。
-
----
-
-## 13. 键盘实时控制
+**键盘实时控制**
 
 键盘模式直接通过 TCP JSON 控制 Lite3 的自主速度：
 
@@ -704,9 +673,17 @@ python3 test/test_client.py <板端IP> 9000 --keyboard
 
 > ⚠️ **实机测试必须确认机器人周围安全、具备急停条件。** 键盘模式只用于联调，不应替代正式安全控制系统。
 
----
+### 11.4 test_external_server.py（模拟外部控制端 Server）
 
-## 14. 自动测试
+配合 `network.client_enabled: true`，先启动本工具再启动 lljs_ctrl：
+
+```bash
+python3 test/test_external_server.py 0.0.0.0 9000
+```
+
+服务端显示客户端注册信息（edgeId / robotId / device），并实时打印 0901/0902/0903 遥测。支持 `--dashboard` / `--keyboard` / `--suite`，仪表盘与键盘控制用法与 test_client.py 一致。
+
+**自动测试**
 
 ```bash
 python3 test/test_client.py <板端IP> 9000 --suite
@@ -715,9 +692,28 @@ python3 test/test_external_server.py 0.0.0.0 9000 --suite
 
 自动执行：步态 → 持续运动 → 接收信息 → 轴指令 → 速度指令 → 保存数据。涉及机器人运动的测试要求输入 `YES` 确认，`save_data` 单独要求确认。
 
+### 11.5 test_mqtt_publish.py（MQTT 指令发布器）
+
+纯标准库实现，无需 paho-mqtt：
+
+```bash
+python3 test/test_mqtt_publish.py 127.0.0.1 1883 device/command '{"cmd":"status"}'
+```
+
 ---
 
-## 15. 常用命令速查
+### 11.6 实时仪表盘
+
+```bash
+python3 test/test_client.py 127.0.0.1 9000 --dashboard
+python3 test/test_external_server.py 127.0.0.1 9000 --dashboard
+```
+
+仪表盘固定刷新显示：TCP/LISTEN 连接状态、0901/0902/0903 接收频率与总包数、机器人基本/步态/运动状态、电量、RPY / RPY velocity、位置 / 世界系速度 / 机体系速度、超声波、12 个关节角度、12 个关节速度。按 `Q` 或 `ESC` 退出。
+
+---
+
+## 12. 常用命令速查
 
 ### TCP 单条指令测试
 
@@ -735,7 +731,7 @@ echo '{"cmd":"switch_device"}' | nc <HOST_IP> 9000
 
 ---
 
-## 16. 实机联调建议
+## 13. 实机联调建议
 
 建议按以下顺序进行：
 
@@ -763,7 +759,7 @@ echo '{"cmd":"switch_device"}' | nc <HOST_IP> 9000
 
 ---
 
-## 17. Agora 常见问题（排障速查）
+## 14. Agora 常见问题（排障速查）
 
 | 现象 | 排查 |
 |------|------|
@@ -777,22 +773,7 @@ echo '{"cmd":"switch_device"}' | nc <HOST_IP> 9000
 
 ---
 
-## 18. 设计要点与注意事项
-
-| 设计 | 说明 |
-|------|------|
-| 双设备兼容 | 云迹 (TCP) + Lite3 (UDP) 同时连接，统一管理 |
-| 设备感知按键 | 同一按键根据激活设备映射为不同指令 |
-| Tab 切换 | 终端按 Tab 快速切换激活设备 |
-| JSON 设备指定 | 远程指令可通过 `device` 字段指定目标设备 |
-| 四路网络并行 | TCP Client/Server、MQTT、Agora RTM 同时工作，统一指令链 |
-| 三层分离 | 网络通信、指令解析、设备驱动完全解耦 |
-| 多厂家接口 | IDeviceDriver 抽象接口，新增厂家只需实现接口 |
-| Lite3 心跳 | 内置 20ms 心跳线程，保持控制权 |
-| 视频格式自适应 | YU12/NV12 直编、YUYV 软转、MJPEG 硬解，按分辨率匹配度自动协商 |
-| 音频设备共享 | 板端走 ALSA default + dsnoop/dmix 共享层，多进程共存 |
-
-**注意事项**：
+## 15. 注意事项
 
 1. Lite3 原始 UDP 协议使用小端字节序；控制端口默认 `43893`，状态接收端口默认 `43897`；
 2. 轴指令需要持续发送，驱动内部使用 20Hz 发送循环；
