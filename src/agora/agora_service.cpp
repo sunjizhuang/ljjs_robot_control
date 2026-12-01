@@ -534,13 +534,11 @@ void AgoraService::openVideoPipeline(std::string& err)
                      TAG, conv_w_, conv_h_);
         } else if (v4l2_.format() == V4l2Capture::FMT_MJPEG) {
             /* MJPEG: 采集回调里 MPP 硬解 → NV12 → 编码链 */
-            mjpeg_buf_.clear();
             mjpeg_fail_cnt_ = 0;
             v4l2_.setFrameCallback(
                 [this](const uint8_t* d, size_t l) {
-                    mjpeg_buf_.resize(mjpeg_dec_.frameSize());
-                    if (mjpeg_dec_.decode(d, l, mjpeg_buf_)) {
-                        onCapturedVideoFrame(mjpeg_buf_.data(), mjpeg_buf_.size());
+                    if (mjpeg_dec_.decode(d, l)) {
+                        onCapturedVideoFrame(mjpeg_dec_.outputData(), mjpeg_dec_.outputSize());
                     } else {
                         /* 解码失败跳帧, 每 100 次告警一次防刷屏 */
                         if (++mjpeg_fail_cnt_ % 100 == 1) {
@@ -590,7 +588,6 @@ void AgoraService::closeVideoPipeline()
     v4l2_.close();
     encoder_.close();
     mjpeg_dec_.close();
-    mjpeg_buf_.clear();
     mjpeg_fail_cnt_ = 0;
 
     if (video_thread_.joinable()) {
@@ -615,7 +612,7 @@ void AgoraService::onCapturedVideoFrame(const uint8_t* data, size_t len)
     } else {
         /* yuv 直传: 拷贝入队 */
         std::lock_guard<std::mutex> lk(video_mtx_);
-        if (video_queue_.size() >= 3) video_queue_.pop_front();
+        if (video_queue_.size() >= (size_t)g_config.agora.video.queue_depth) video_queue_.pop_front();
         VideoPacket pkt;
         pkt.data.assign(data, data + len);
         pkt.keyframe = true;  /* AUTO_DETECT */
@@ -636,7 +633,7 @@ void AgoraService::onEncodedPacket(const uint8_t* data, size_t len, bool keyfram
     }
 
     std::lock_guard<std::mutex> lk(video_mtx_);
-    if (video_queue_.size() >= 3) video_queue_.pop_front();
+    if (video_queue_.size() >= (size_t)g_config.agora.video.queue_depth) video_queue_.pop_front();
     VideoPacket pkt;
     pkt.data.assign(data, data + len);
     pkt.keyframe = keyframe;

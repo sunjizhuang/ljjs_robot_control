@@ -181,7 +181,7 @@ private:
     AlsaPlayer   alsa_out_;
     VadGate      vad_;
 
-    /* 编码/采集输出 → 发送队列 (容量 3, 满丢最旧) */
+    /* 编码/采集输出 → 发送队列 (深度由 config.video.queue_depth 决定, 默认 2, 满丢最旧) */
     struct VideoPacket {
         std::vector<uint8_t> data;
         bool keyframe = false;
@@ -194,9 +194,8 @@ private:
     int                 conv_h_ = 0;
     std::vector<uint8_t> conv_buf_;
 
-    /* MJPEG 摄像头 → MPP 硬解 NV12 (解码输出缓冲在帧回调内复用) */
+    /* MJPEG 摄像头 → MPP 硬解 NV12 (解码器内部预分配输出缓冲, 逐帧复用) */
     MppMjpegDecoder     mjpeg_dec_;
-    std::vector<uint8_t> mjpeg_buf_;
     uint64_t            mjpeg_fail_cnt_ = 0;
 
     std::thread video_thread_;

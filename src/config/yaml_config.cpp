@@ -295,6 +295,7 @@ bool AppConfig::loadFromFile(const std::string& path, std::string& err_msg)
         else if (key == "agora.video.fps")           { if (!toInt(val, agora.video.fps)) return failType(nullptr); }
         else if (key == "agora.video.bitrate_kbps")  { if (!toInt(val, agora.video.bitrate_kbps)) return failType(nullptr); }
         else if (key == "agora.video.gop")           { if (!toInt(val, agora.video.gop)) return failType(nullptr); }
+        else if (key == "agora.video.queue_depth")   { if (!toInt(val, agora.video.queue_depth)) return failType(nullptr); }
         else if (key == "agora.audio.enabled")       { if (!toBool(val, agora.audio.enabled)) return failType(nullptr); }
         else if (key == "agora.audio.device_in")     agora.audio.device_in = val;
         else if (key == "agora.audio.device_out")    agora.audio.device_out = val;
@@ -511,6 +512,10 @@ bool AppConfig::validate(std::string& err_msg) const
                 err_msg = "agora.video.gop 必须在 10-1000";
                 return false;
             }
+            if (agora.video.queue_depth < 1 || agora.video.queue_depth > 8) {
+                err_msg = "agora.video.queue_depth 必须在 1-8";
+                return false;
+            }
         }
         if (agora.audio.enabled) {
             if (agora.audio.sample_rate != 16000 && agora.audio.sample_rate != 8000 &&
@@ -630,7 +635,7 @@ std::string AppConfig::dump() const
             os << "agora.video.size    = " << agora.video.width << "x" << agora.video.height
                << "@" << agora.video.fps << "\n";
             os << "agora.video.bitrate = " << agora.video.bitrate_kbps << " kbps, gop="
-               << agora.video.gop << "\n";
+               << agora.video.gop << ", queue_depth=" << agora.video.queue_depth << "\n";
         }
         os << "agora.audio.enabled = " << (agora.audio.enabled ? "true" : "false") << "\n";
         if (agora.audio.enabled) {

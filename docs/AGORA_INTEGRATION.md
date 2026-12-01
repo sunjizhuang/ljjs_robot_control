@@ -82,7 +82,7 @@ agora:
   app_id: "你的AppID"
   rtm:      { enabled: true, uid: "robot-1", mode: "both", channel: "robot-cmd", operator_uid: "operator-1" }
   rtsa:     { channel: "robot-av", uid: 1001, auto_join: true }   # Token 鉴权时填 rtsa.token / rtm.token
-  video:    { enabled: true, device: "/dev/video11", mode: "h264", width: 1280, height: 720, fps: 25, bitrate_kbps: 1800, gop: 75 }
+  video:    { enabled: true, device: "/dev/video80", mode: "h264", width: 1280, height: 720, fps: 30, bitrate_kbps: 2000, gop: 30, queue_depth: 2 }
   audio:    { enabled: true, device_in: "default", device_out: "default" }
 ```
 
@@ -176,18 +176,18 @@ d.视频整体流程（数据链路）
       ↓ (送入编码器)
 [MppEncoder 硬件编码器] ──> 吐出 H.264 裸流
       ↓ (PacketCallback)
-[onEncodedPacket 压入队列] (队列长3, 防堆积)
+[onEncodedPacket 压入队列] (队列深度由 agora.video.queue_depth 控制, 默认 2, 满时丢最旧帧)
       ↓
 [videoSendLoop 发送线程] ── (受 AvPacer 节拍器控制) ──> [agora_rtc_send_video_data]
 
 ## 9. 能力查看和配置联动
 9.1摄像头能力确认：
      v4l2-ctl --list-devices  -------------查看系统中所有摄像头及其对应设备号
-  用 v4l2-ctl -d /dev/video21 --list-formats-ext 看一下，绿联摄像头在 YUYV 或 NV12
+  用 v4l2-ctl -d /dev/video80 --list-formats-ext 看一下（设备号以实际为准，重启后可能变，建议 udev 固定软链），绿联摄像头在 YUYV 或 NV12
 *********************************************************************************
 video.width/height
 	1K 分辨率 1080p (1920 x 1080)---目前机器视觉和控制流媒体最标准、最稳妥的黄金分辨率。
-								码率联动：如果改成 1920x1080，把下面的 bitrate_kbps: 1改为 2500 或 3000。
+								码率联动：如果改成 1920x1080，把 bitrate_kbps 改为 2500 或 3000。
 								在 H.264 编码下，1080p@25fps 的画面，2Mbps (2000kbps) 的码率能提供非常清晰、没有马赛克的画质。
 	2K 分辨率 (2560 x 1440)-----码率 (bitrate_kbps)：建议设为 4000 (4 Mbps),
 								帧率 (fps)：建议保持在 25。如果画质要求极高，可以降到 15,
@@ -217,16 +217,16 @@ video.width.bitrate_kbps
 		mpp_enc_cfg_set_s32(cfg, "rc:bps_target", bitrate_kbps_ * 1000);
 		mpp_enc_cfg_set_s32(cfg, "rc:bps_max",    bitrate_kbps_ * 1000 * 4 / 3); // 最大允许 1.33 倍突发
 		mpp_enc_cfg_set_s32(cfg, "rc:bps_min",    bitrate_kbps_ * 1000 * 2 / 3); // 最小允许 0.66 倍
-		作用：MPP 硬件编码器会开启 CBR（恒定码率） 模式。这意味着无论画面是静止的（比如对着白墙）还是剧烈运动的，它都会尽量把输出的 H.264 数据量控制在 1800kbps 左右。
-		为什么要有最大和最小？ 如果画面全黑，为了保持 1800kbps，MPP 会填充无用数据；如果有剧烈运动，最多允许飙升至 2400kbps（1800 * 4/3），避免画面瞬间糊成马赛克。
+		作用：MPP 硬件编码器会开启 CBR（恒定码率） 模式。这意味着无论画面是静止的（比如对着白墙）还是剧烈运动的，它都会尽量把输出的 H.264 数据量控制在 bitrate_kbps 设定的码率左右（默认 2000kbps）。
+		为什么要有最大和最小？ 如果画面全黑，为了保持目标码率，MPP 会填充无用数据；如果有剧烈运动，最多允许飙升至目标值的 4/3（默认约 2667kbps），避免画面瞬间糊成马赛克。
 
 	2. 入频阶段：告诉声网服务器带宽预期（BWE）
 		在 agora_service.cpp 的 joinChannel 中，你的代码用这个值设置了 BWE（带宽预估）的初始参数：
 
 		const uint32_t max_bps = (uint32_t)cfg.video.bitrate_kbps * 1000 + 400000; // 视频码率 + 音频/重传余量
 		agora_rtc_set_bwe_param(conn_id_, 200000, max_bps, max_bps / 2);
-		作用：这段代码告诉声网 SDK：“我的视频要发 1800kbps，加上音频差不多 2000kbps 左右，请把带宽上限设为 2200kbps”。
-		为什么这么干？ 因为声网 SDK 默认的初始带宽上限可能比较低（比如 1Mbps）。如果不手动调高，你的 MPP 编出来 1.8M 的数据，声网 SDK 会因为“觉得带宽不够”而大量丢弃视频帧，导致严重卡顿。
+		作用：这段代码告诉声网 SDK：“我的视频要发 2000kbps，加上音频差不多 2400kbps 左右，请把带宽上限设为 2400kbps”。
+		为什么这么干？ 因为声网 SDK 默认的初始带宽上限可能比较低（比如 1Mbps）。如果不手动调高，你的 MPP 编出来 2M 的数据，声网 SDK 会因为“觉得带宽不够”而大量丢弃视频帧，导致严重卡顿。
 
 		3. 网络波动阶段：动态自适应调整（最核心的灵魂）
 		这是声网 SDK 最强大的地方。在实际运行中，如果网络变差（比如 Wi-Fi 信号弱），声网服务器接收数据超时，会向你的设备下发一个回调 on_target_bitrate_changed。

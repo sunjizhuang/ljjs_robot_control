@@ -21,7 +21,7 @@
  * - 网络服务端: TcpServer 接收远程指令 → InputAdapter → CmdTranslator → DeviceDriver
  * - 网络客户端: TcpControlClient 接收外部 Server 指令 → InputAdapter → CmdTranslator → DeviceDriver
  * - joy_control 后台线程: 5Hz 自动发送当前速度 (仅云迹)
- * - HUD 显示线程: 双设备状态实时刷新
+ * - 状态订阅线程: 订阅云迹遥测 (HUD 图形刷新已禁用, 日志保留颜色码)
  *
  * Tab 键切换激活设备，本地键盘和网络指令走同一条翻译链路。
  */
@@ -61,9 +61,6 @@ private:
 
     /* 处理本地按键 */
     void handleLocalKey(char c);
-
-    /* 刷新 HUD 显示 */
-    void refreshDisplay();
 
     /* 显示当前设备的帮助 */
     void printHelp();

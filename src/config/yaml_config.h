@@ -64,6 +64,7 @@ struct AgoraConfig {
         int         fps          = 25;
         int         bitrate_kbps = 1800;           /* 建议区间 1500-2000 */
         int         gop          = 75;             /* 关键帧间隔: 3s @25fps */
+        int         queue_depth  = 2;              /* 发送队列深度: 1=最低延迟, 2=默认, 3=抗抖动 */
     } video;
 
     /* ── 音频 (ALSA) ── */

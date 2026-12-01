@@ -154,7 +154,7 @@ ljjs_robot_control/
 │   └── rockchip_mpp/               # RK MPP 硬编/硬解头文件
 ├── src/
 │   ├── main.cpp                    # 程序入口，管理生命周期
-│   ├── keyboard_control.h/.cpp     # 应用控制层 (Tab切换设备+双设备HUD)
+│   ├── keyboard_control.h/.cpp     # 应用控制层 (Tab切换设备+键盘控制+网络指令接入)
 │   ├── network/                    # ── 网络通信层 ──
 │   │   ├── tcp_client.h/.cpp       # 云迹设备 TCP 客户端
 │   │   ├── tcp_server.h/.cpp       # 外部控制端接入 TCP Server
@@ -504,13 +504,14 @@ agora:
     subscribe: false
 
   video:                       # V4L2 + RK3588 MPP
-    device: "/dev/video21"     # UVC 设备节点
-    mode: "h264"               # h264: YUV/MJPEG→MPP硬编（默认）; yuv: YU12直传SDK
+    device: "/dev/video80"     # UVC 设备节点（板端实测; 重启可能变号, 建议 udev 固定软链）
+    mode: "h264"               # h264: YUV/MJPEG→MPP硬解转NV12→硬编H264（默认）; yuv: YU12直传SDK
     width: 1280                # 720p; MJPEG 摄像头可上 1920x1080
     height: 720
-    fps: 25                    # 建议 30（与摄像头档位对齐, 避免驱动取整）
-    bitrate_kbps: 1000         # 720p 建议 1500-2000; 1080p 建议 2500-3000
-    gop: 30                    # 建议≈帧率（约1s一个IDR）; Web入会时SDK会主动请求关键帧
+    fps: 30                    # 与摄像头 MJPEG 档位对齐; 实测稳定 30fps
+    bitrate_kbps: 2000         # 720p30 建议 1500-2000; 1080p 建议 2500-3000（带宽回调动态调）
+    gop: 30                    # 关键帧间隔(帧数): 30fps 下≈1s 一个 IDR; Web 入会 SDK 主动请求关键帧
+    queue_depth: 2             # 发送队列深度: 1=最低延迟, 2=平衡, 3=抗抖动; 满时丢弃最旧帧
 
   audio:                       # ALSA 双向对讲
     device_in: "default"       # ★ 板端推荐 "default"(经 /etc/asound.conf dsnoop 共享层);
